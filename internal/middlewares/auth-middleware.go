@@ -9,29 +9,29 @@ import (
 )
 
 func AuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
-	return func(c echo.Context) error {
-		token := c.Request().Header.Get("Authorization")
+	return func(ctx echo.Context) error {
+		token := ctx.Request().Header.Get("Authorization")
 		if token == "" {
-			return c.JSON(http.StatusUnauthorized, echo.Map{"error": "missing token"})
+			return utils.ErrorResponse(ctx, http.StatusUnauthorized, "Missing Authorization header")
 		}
 
 		parts := strings.Split(token, " ")
 		if len(parts) != 2 || parts[0] != "Bearer" {
-			return c.JSON(http.StatusUnauthorized, echo.Map{"error": "invalid token format"})
+			return utils.ErrorResponse(ctx, http.StatusUnauthorized, "Invalid token format")
 		}
 
 		validToken := parts[1]
 
 		if utils.IsBlacklisted(validToken) {
-			return c.JSON(http.StatusUnauthorized, echo.Map{"error": "token has been revoked"})
+			return utils.ErrorResponse(ctx, http.StatusUnauthorized, "token has been revoked")
 		}
 
 		email, err := utils.ValidateToken(validToken)
 		if err != nil {
-			return c.JSON(http.StatusUnauthorized, echo.Map{"error": "invalid or expired token"})
+			return utils.ErrorResponse(ctx, http.StatusUnauthorized, "invalid or expired token")
 		}
 
-		c.Set("user_email", email)
-		return next(c)
+		ctx.Set("user_email", email)
+		return next(ctx)
 	}
 }
