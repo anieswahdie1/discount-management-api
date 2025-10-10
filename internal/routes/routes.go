@@ -7,6 +7,7 @@ import (
 )
 
 func RegisteredRoutes(e *echo.Echo) {
+
 	e.POST("/login", handlers.LoginHandler)
 
 	// Auth

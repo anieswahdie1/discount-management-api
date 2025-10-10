@@ -17,6 +17,7 @@ func main() {
 	logrus.SetLevel(logrus.InfoLevel)
 	logrus.Info("Starting Server...")
 
+	e.Use(middleware.CORS())
 	e.Use(middleware.Logger())
 	e.Use(middleware.Recover())
 

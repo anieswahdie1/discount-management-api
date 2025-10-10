@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
-	"time"
 
 	"github.com/anieswahdie1/discount-management-api/internal/models"
 	"github.com/anieswahdie1/discount-management-api/internal/services"
@@ -44,9 +43,12 @@ func CreateVoucherHandler(ctx echo.Context) error {
 		return utils.ErrorResponse(ctx, http.StatusBadRequest, "Invalid request body")
 	}
 
-	expiry, err := time.Parse("2006-01-02", req.Expiry)
+	fmt.Println("request: ", req)
+
+	expiry, err := utils.ParseDateFlexible(req.Expiry)
 	if err != nil {
-		return utils.ErrorResponse(ctx, http.StatusBadRequest, "Invalid expiry date format (use YYYY-MM-DD)")
+		fmt.Println("expiry: ", req.Expiry)
+		return utils.ErrorResponse(ctx, http.StatusBadRequest, err.Error())
 	}
 
 	voucher, err := services.CreateVoucher(req.Code, req.Discount, expiry)
@@ -70,9 +72,9 @@ func UpdateVoucherHandler(ctx echo.Context) error {
 		return utils.ErrorResponse(ctx, http.StatusBadRequest, "Invalid request body")
 	}
 
-	expiry, err := time.Parse("2006-01-02", req.Expiry)
+	expiry, err := utils.ParseDateFlexible(req.Expiry)
 	if err != nil {
-		return utils.ErrorResponse(ctx, http.StatusBadRequest, "Invalid expiry date format (use YYYY-MM-DD)")
+		return utils.ErrorResponse(ctx, http.StatusBadRequest, err.Error())
 	}
 
 	voucher, err := services.UpdateVoucher(id, req.Code, req.Discount, expiry)
