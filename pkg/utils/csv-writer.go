@@ -2,7 +2,9 @@ package utils
 
 import (
 	"encoding/csv"
+	"fmt"
 	"strconv"
+	"time"
 
 	"github.com/anieswahdie1/discount-management-api/internal/models"
 	"github.com/labstack/echo/v4"
@@ -10,8 +12,11 @@ import (
 
 func WriteVouchersToCSV(c echo.Context, vouchers []models.VoucherCSV) error {
 
+	timestamp := time.Now().Format("2006-01-02_15-04-05")
+	filename := fmt.Sprintf("voucher_export_%s.csv", timestamp)
+
 	c.Response().Header().Set(echo.HeaderContentType, "text/csv")
-	c.Response().Header().Set(echo.HeaderContentDisposition, "attachment; filename=vouchers_export.csv")
+	c.Response().Header().Set(echo.HeaderContentDisposition, fmt.Sprintf("attachment; filename=%s", filename))
 
 	writer := csv.NewWriter(c.Response())
 	defer writer.Flush()
