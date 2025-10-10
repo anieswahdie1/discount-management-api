@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
 	"time"
@@ -95,4 +96,59 @@ func DeleteVoucherHandler(ctx echo.Context) error {
 	}
 
 	return utils.SuccessResponse(ctx, http.StatusOK, "Voucher deleted successfully", nil)
+}
+
+func UploadVoucherCSVHandler(ctx echo.Context) error {
+	file, err := ctx.FormFile("file")
+	if err != nil {
+		return utils.ErrorResponse(ctx, http.StatusBadRequest, "File is required")
+	}
+
+	if file.Header.Get("Content-Type") != "text/csv" {
+		return utils.ErrorResponse(ctx, http.StatusBadRequest, "Only CSV files are allowed")
+	}
+
+	src, err := file.Open()
+	if err != nil {
+		return utils.ErrorResponse(ctx, http.StatusInternalServerError, "Failed to open file")
+	}
+	defer src.Close()
+
+	records, err := utils.ParseVoucherCSV(src)
+	if err != nil {
+		return utils.ErrorResponse(ctx, http.StatusBadRequest, fmt.Sprintf("Failed to parse CSV: %v", err))
+	}
+
+	successCount, failedCount := services.ImportVouchersFromCSV(records)
+
+	report := echo.Map{
+		"total_rows":    len(records),
+		"success_count": successCount,
+		"failed_count":  failedCount,
+	}
+
+	return utils.SuccessResponse(ctx, http.StatusOK, "CSV processed successfully", report)
+}
+
+func ExportVouchersHandler(c echo.Context) error {
+	allVouchers := services.GetAllVouchers()
+
+	var exportData []models.VoucherCSV
+	for _, v := range allVouchers {
+		exportData = append(exportData, models.VoucherCSV{
+			Code:     v.Code,
+			Discount: v.Discount,
+			Expiry:   v.Expiry,
+		})
+	}
+
+	if len(exportData) == 0 {
+		return utils.ErrorResponse(c, http.StatusNotFound, "No vouchers to export")
+	}
+
+	if err := utils.WriteVouchersToCSV(c, exportData); err != nil {
+		return utils.ErrorResponse(c, http.StatusInternalServerError, "Failed to generate CSV")
+	}
+
+	return nil
 }

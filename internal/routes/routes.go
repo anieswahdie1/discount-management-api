@@ -21,5 +21,7 @@ func RegisteredRoutes(e *echo.Echo) {
 	voucher.POST("", handlers.CreateVoucherHandler)
 	voucher.PUT("/:id", handlers.UpdateVoucherHandler)
 	voucher.DELETE("/:id", handlers.DeleteVoucherHandler)
+	voucher.POST("/upload-csv", handlers.UploadVoucherCSVHandler)
+	voucher.GET("/export", handlers.ExportVouchersHandler)
 
 }

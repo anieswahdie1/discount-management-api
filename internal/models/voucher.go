@@ -14,3 +14,9 @@ type Voucher struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
+
+type VoucherCSV struct {
+	Code     string
+	Discount float64
+	Expiry   time.Time
+}

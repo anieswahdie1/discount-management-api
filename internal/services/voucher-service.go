@@ -88,3 +88,23 @@ func DeleteVoucher(id uuid.UUID) error {
 	}
 	return errors.New("voucher not found")
 }
+
+func ImportVouchersFromCSV(vouchers []models.VoucherCSV) (int, int) {
+	success := 0
+	failed := 0
+
+	for _, v := range vouchers {
+		_, err := CreateVoucher(v.Code, v.Discount, v.Expiry)
+		if err != nil {
+			failed++
+			continue
+		}
+		success++
+	}
+
+	return success, failed
+}
+
+func GetAllVouchers() []models.Voucher {
+	return vouchers // asumsi variable global slice vouchers sudah dipakai di CRUD sebelumnya
+}
